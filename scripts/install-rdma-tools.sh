@@ -19,7 +19,7 @@ export LIBRARY_PATH=/usr/local/cuda/lib64:$LIBRARY_PATH
 
 # Install NCCL Tests
 export PATH=$PATH:/usr/lib64/openmpi/bin
-export MPI_INC=$(ls -d1 /usr/include/openmpi-*)
+export MPI_INC=/usr/lib64/openmpi/include
 export C_INCLUDE_PATH="${MPI_INC}:${C_INCLUDE_PATH}"
 export CPLUS_INCLUDE_PATH="${MPI_INC}:${CPLUS_INCLUDE_PATH}"
 
