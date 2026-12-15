@@ -1,5 +1,5 @@
-# Start from UBI9 image
-FROM --platform=$TARGETPLATFORM registry.access.redhat.com/ubi9/ubi:latest
+# Launchpad fork: UBI10 base (rhel10) to match the GB300 workers
+FROM --platform=$TARGETPLATFORM registry.access.redhat.com/ubi10/ubi:latest
 
 ARG TARGETARCH
 ARG MFTTOOLVER="4.38.0-134"
@@ -19,8 +19,9 @@ RUN case "${TARGETARCH}" in \
         arm64) MFTTOOLARCH="aarch64"; CUDAARCH="sbsa";   MLXUPARCH="linux_arm64" ;; \
         *) echo "Unsupported architecture: ${TARGETARCH}" && exit 1 ;; \
     esac && \
-    dnf -y install https://dl.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm && \
-    dnf config-manager --add-repo https://developer.download.nvidia.com/compute/cuda/repos/rhel9/${CUDAARCH}/cuda-rhel9.repo && \
+    dnf -y install https://dl.fedoraproject.org/pub/epel/epel-release-latest-10.noarch.rpm && \
+    printf '[doca-launchpad]\nname=NVIDIA DOCA partner repository (rhel10 aarch64)\nbaseurl=https://packages.redhat.com/api/pulp-content/partner-repositories/@partner-repos-nvidia-doca/ovs-doca-3.5/custom-1-aarch64/\nenabled=0\ngpgcheck=1\ngpgkey=https://partner-repositories.redhat.com/keys/RPM-GPG-KEY-redhat-partner-nvidia-doca-2 https://partner-repositories.redhat.com/keys/RPM-GPG-KEY-redhat-partner-nvidia-doca-3pq\n' > /etc/yum.repos.d/doca-launchpad.repo && \
+    dnf config-manager --add-repo https://developer.download.nvidia.com/compute/cuda/repos/rhel10/${CUDAARCH}/cuda-rhel10.repo && \
     dnf install -y \
         wget procps-ng pciutils yum jq iputils ethtool net-tools kmod systemd-udev \
         rpm-build gcc make git autoconf automake libtool \
@@ -30,6 +31,7 @@ RUN case "${TARGETARCH}" in \
         openmpi openmpi-devel openssh-server openssh-clients \
         iperf3 bc hwloc \
         mlnx-tools && \
+        dnf install -y --enablerepo=doca-launchpad doca-perftest && \
     dnf clean all && \
     wget https://www.mellanox.com/downloads/MFT/mft-${MFTTOOLVER}-${MFTTOOLARCH}-rpm.tgz \
         https://www.mellanox.com/downloads/firmware/mlxup/${MLXUPVER}/SFX/${MLXUPARCH}/mlxup && \
@@ -46,7 +48,9 @@ RUN case "${TARGETARCH}" in \
     ssh-keygen -A && \
     ssh-keygen -t rsa -N "" -f /root/.ssh/id_rsa && \
     cp /root/.ssh/id_rsa.pub /root/.ssh/authorized_keys && \
-    chmod 600 /root/.ssh/authorized_keys
+    chmod 600 /root/.ssh/authorized_keys && \
+    /usr/local/sbin/install-rdma-tools.sh && \
+    rm -rf /root/perftest /root/patchelf /root/nccl-rdma-sharp-plugins
 
 # Run container entrypoint
 ENTRYPOINT ["/usr/local/sbin/entrypoint.sh"]
