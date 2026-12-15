@@ -28,7 +28,7 @@ RUN case "${TARGETARCH}" in \
         fio usbutils infiniband-diags libglvnd-opengl libibumad librdmacm \
         libxcb libxcb-devel libxkbcommon libxkbcommon-x11 pciutils-devel rdma-core-devel \
         xcb-util xcb-util-image xcb-util-keysyms xcb-util-renderutil xcb-util-wm \
-        openmpi openmpi-devel openssh-server openssh-clients \
+        openmpi openssh-server openssh-clients \
         iperf3 bc hwloc zlib zlib-devel \
         mlnx-tools && \
         dnf install -y --enablerepo=doca doca-perftest && \
@@ -44,7 +44,10 @@ RUN case "${TARGETARCH}" in \
     rm -rf /var/cache/dnf && \
     mkdir -p /nfsslow /nfsfast /lib/modules/$(uname -r) && \
     ln -s /usr/src/kernels/$(uname -r) /lib/modules/$(uname -r)/build && \
-    ln -s $(ls -d /usr/include/openmpi-*) /usr/lib64/openmpi/include && \
+    mkdir -p /usr/lib64/openmpi && \
+    ln -sfn /usr/mpi/gcc/openmpi-*/bin /usr/lib64/openmpi/bin && \
+    ln -sfn /usr/mpi/gcc/openmpi-*/lib /usr/lib64/openmpi/lib && \
+    ln -sfn /usr/mpi/gcc/openmpi-*/include /usr/lib64/openmpi/include && \
     ssh-keygen -A && \
     ssh-keygen -t rsa -N "" -f /root/.ssh/id_rsa && \
     cp /root/.ssh/id_rsa.pub /root/.ssh/authorized_keys && \
