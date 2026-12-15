@@ -60,6 +60,19 @@ RUN ln -sfn /usr/mpi/gcc/openmpi-*/bin/mpirun /usr/bin/mpirun && \
     ln -sfn /usr/mpi/gcc/openmpi-*/bin/mpicc /usr/bin/mpicc && \
     ln -sfn /usr/mpi/gcc/openmpi-*/bin/prted /usr/bin/prted && \
     ln -sfn /usr/mpi/gcc/openmpi-*/bin/prterun /usr/bin/prterun
+# auth+account: container /etc/shadow is mode 000, PAM account phase fails
+# for root. Publickey auth is all we use; pam_permit keeps it working.
+RUN printf '%s\n' \
+    "#%PAM-1.0" \
+    "auth       substack     password-auth" \
+    "auth       include      postlogin" \
+    "account    required     pam_permit.so" \
+    "password   include      password-auth" \
+    "session    required     pam_permit.so" \
+    "session    optional     pam_motd.so" \
+    "session    include      password-auth" \
+    "session    include      postlogin" \
+    > /etc/pam.d/sshd
 
 # Run container entrypoint
 ENTRYPOINT ["/usr/local/sbin/entrypoint.sh"]
