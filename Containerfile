@@ -66,7 +66,7 @@ RUN wget -q https://github.com/openpmix/prrte/releases/download/v3.0.4/prrte-3.0
     cd prrte-3.0.4 && \
     ./configure --prefix=/usr && \
     make -j$(nproc) && \
-    cp -a libprrte.so.3.0.4 /usr/lib64/libprrte.so.3.0.2 && \
+    cp -a src/.libs/libprrte.so.3.0.4 /usr/lib64/libprrte.so.3.0.2 && \
     ldconfig && \
     cd .. && rm -rf prrte-3.0.4 prrte-3.0.4.tar.gz
 
