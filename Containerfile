@@ -30,7 +30,7 @@ RUN case "${TARGETARCH}" in \
         fio usbutils infiniband-diags libglvnd-opengl libibumad librdmacm \
         libxcb libxcb-devel libxkbcommon libxkbcommon-x11 pciutils-devel rdma-core-devel \
         xcb-util xcb-util-image xcb-util-keysyms xcb-util-renderutil xcb-util-wm \
-        openmpi openmpi-devel openssh-server openssh-clients libevent-devel \
+        openmpi openmpi-devel openssh-server openssh-clients libevent-devel pmix-devel \
         iperf3 bc hwloc \
         mlnx-tools && \
         dnf install -y --enablerepo=doca doca-perftest && \
