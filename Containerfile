@@ -55,6 +55,11 @@ RUN case "${TARGETARCH}" in \
     /usr/local/sbin/install-rdma-tools.sh && \
     rm -rf /root/perftest /root/patchelf /root/nccl-rdma-sharp-plugins
 
+# Make the NVIDIA Open MPI binaries reachable from a bare PATH for ssh spawns
+RUN ln -sfn /usr/mpi/gcc/openmpi-*/bin/mpirun /usr/bin/mpirun && \
+    ln -sfn /usr/mpi/gcc/openmpi-*/bin/mpicc /usr/bin/mpicc && \
+    ln -sfn /usr/mpi/gcc/openmpi-*/bin/prted /usr/bin/prted && \
+    ln -sfn /usr/mpi/gcc/openmpi-*/bin/prterun /usr/bin/prterun
 
 # Run container entrypoint
 ENTRYPOINT ["/usr/local/sbin/entrypoint.sh"]
