@@ -73,6 +73,10 @@ RUN printf '%s\n' \
     "session    include      password-auth" \
     "session    include      postlogin" \
     > /etc/pam.d/sshd
+# doca-perftest dlopens /usr/lib/libcuda.so and /usr/lib is read-only
+# in the pod; pre-create the links (driver provides the target at runtime).
+RUN ln -sfn /usr/lib64/libcuda.so.1 /usr/lib/libcuda.so.1 && \
+    ln -sfn /usr/lib64/libcuda.so /usr/lib/libcuda.so
 
 # Run container entrypoint
 ENTRYPOINT ["/usr/local/sbin/entrypoint.sh"]
