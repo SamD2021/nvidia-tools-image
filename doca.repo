@@ -1,0 +1,9 @@
+# NVIDIA DOCA from the public Red Hat partner repository. Disabled; the
+# Containerfile names it explicitly for the doca-perftest install.
+# The stream is a dnf variable (/etc/dnf/vars/doca_stream).
+[doca]
+name=NVIDIA DOCA ($basearch, DOCA $doca_stream)
+baseurl=https://packages.redhat.com/api/pulp-content/partner-repositories/@partner-repos-nvidia-doca/ovs-doca-$doca_stream/custom-1-$basearch/
+enabled=0
+gpgcheck=1
+gpgkey=https://partner-repositories.redhat.com/keys/RPM-GPG-KEY-redhat-partner-nvidia-doca-2 https://partner-repositories.redhat.com/keys/RPM-GPG-KEY-redhat-partner-nvidia-doca-3pq
