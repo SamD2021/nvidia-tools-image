@@ -78,5 +78,13 @@ RUN printf '%s\n' \
 RUN ln -sfn /usr/lib64/libcuda.so.1 /usr/lib/libcuda.so.1 && \
     ln -sfn /usr/lib64/libcuda.so /usr/lib/libcuda.so
 
+# Make /usr/local/lib uniformly visible to every spawn path (mpirun-local forks
+# and sshd-spawned ranks alike). .bashrc already exports it for interactive
+# ssh sessions; this covers non-interactive spawns at the loader level.
+RUN printf '/usr/local/lib\n' > /etc/ld.so.conf.d/00-local-lib.conf && ldconfig
+# Uniform PATH/LD_LIBRARY_PATH for every process (image-level, not shell-rc-level).
+ENV PATH=/root/.local/bin:/root/bin:/usr/share/Modules/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/usr/lib64/openmpi/bin:/root/nccl-tests/build
+ENV LD_LIBRARY_PATH=/usr/lib:/usr/lib64:/usr/local/lib:/usr/lib64/openmpi/lib:/root/nccl-tests/build
+
 # Run container entrypoint
 ENTRYPOINT ["/usr/local/sbin/entrypoint.sh"]
